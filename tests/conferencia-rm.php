@@ -21,6 +21,7 @@ function wp_salt() { return 'sal-de-teste'; }
 function wp_parse_url($url) { return parse_url($url); }
 function esc_url_raw($url) { return $url; }
 function untrailingslashit($value) { return rtrim($value, '/\\'); }
+function wp_strip_all_tags($value) { return strip_tags((string) $value); }
 function sanitize_text_field($value) { return trim(strip_tags((string) $value)); }
 function wp_remote_get($url, $args) { $GLOBALS['drj_request'] = array($url, $args); return $GLOBALS['drj_http']; }
 function wp_remote_retrieve_response_code($response) { return $response['code']; }
@@ -75,6 +76,15 @@ $GLOBALS['drj_http'] = new WP_Error('http_request_failed', 'cURL error 28: timeo
 check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'não respondeu em 20 segundos') !== false && $GLOBALS['drj_request'][1]['timeout'] < 30, 'tempo esgotado explica o problema, abaixo do limite de 30 s do PHP');
 $GLOBALS['drj_http'] = new WP_Error('http_request_failed', 'cURL error 60: SSL certificate problem.');
 check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'SSL certificate') !== false, 'falha de conexão mostra o motivo');
+$GLOBALS['drj_http'] = array('code' => 400, 'body' => '{"message":"Parâmetro CODPERLET_S não informado."}');
+check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'Mensagem do RM: Parâmetro CODPERLET_S não informado.') !== false, 'erro HTTP mostra a mensagem do RM');
+
+// Configuração salva na 4.8.x com o endereço SOAP colado (caso real).
+$GLOBALS['drj_options'][DRJ_Conferencia::OPTION]['url'] = 'https://colegio.rm.cloudtotvs.com.br:8051/wsConsultaSQL/IwsConsultaSQL';
+check(strpos(DRJ_Conferencia::endpoint(DRJ_Conferencia::settings()), 'https://colegio.rm.cloudtotvs.com.br:8051/api/framework/v1/consultaSQLServer/RealizaConsulta/') === 0, 'endereço SOAP já salvo é usado só como servidor e porta, sem salvar de novo');
+$password = DRJ_Conferencia::settings()['password'];
+DRJ_Conferencia::save(array('url' => 'https://colegio.rm.cloudtotvs.com.br:8051/wsConsultaSQL/IwsConsultaSQL?wsdl', 'username' => 'leitura', 'password' => '', 'sentenca' => 'DASHFINANCEIRO.3', 'coligada' => '1', 'sistema' => 'S'));
+check(DRJ_Conferencia::settings()['url'] === 'https://colegio.rm.cloudtotvs.com.br:8051' && DRJ_Conferencia::settings()['password'] === $password, 'salvar de novo com o endereço SOAP guarda só o servidor e mantém a senha');
 DRJ_Conferencia::save(array('url' => 'https://outro-rm.escola.test', 'username' => 'leitura', 'password' => '', 'sentenca' => 'CONF.REMAT', 'coligada' => '1', 'sistema' => 'S'));
 check(DRJ_Conferencia::settings()['password'] === '', 'trocar o servidor exige nova senha');
 echo $total . ' verificações' . PHP_EOL;

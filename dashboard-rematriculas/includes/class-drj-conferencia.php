@@ -70,12 +70,13 @@ final class DRJ_Conferencia {
         }
         if ($next['url'] !== '') {
             $url = wp_parse_url($next['url']);
-            if (!$url || strtolower($url['scheme'] ?? '') !== 'https' || empty($url['host']) || isset($url['user']) || isset($url['pass']) || isset($url['query']) || isset($url['fragment'])) {
-                return new WP_Error('drj_config_invalida', 'Informe o endereço HTTPS do servidor do RM, por exemplo https://rm.suaescola.com.br:8051, sem usuário, senha ou parâmetros.');
+            if (!$url || strtolower($url['scheme'] ?? '') !== 'https' || empty($url['host']) || isset($url['user']) || isset($url['pass'])) {
+                return new WP_Error('drj_config_invalida', 'Informe o endereço HTTPS do servidor do RM, por exemplo https://rm.suaescola.com.br:8051, sem usuário ou senha.');
             }
-            // Aceita tanto o endereço base quanto a URL completa colada da documentação.
-            $next['url'] = untrailingslashit(preg_replace('~/api/framework/.*$~i', '', esc_url_raw($next['url'], array('https'))));
+            // Aceita o endereço base ou qualquer URL colada (SOAP, REST, ?wsdl): guarda só servidor e porta.
+            $next['url'] = self::origin($next['url']);
         }
+        $config['url'] = self::origin($config['url']);
         if ($next['sentenca'] !== '' && !preg_match('/^[A-Za-z0-9._-]{1,40}$/D', $next['sentenca'])) return new WP_Error('drj_config_invalida', 'Informe o código da consulta SQL (CODSENTENCA), sem espaços.');
         if (!preg_match('/^[0-9]{1,5}$/D', $next['coligada'])) return new WP_Error('drj_config_invalida', 'Informe a coligada da consulta (use 0 para consulta global).');
         if (!preg_match('/^[A-Za-z0-9]{1,2}$/D', $next['sistema'])) return new WP_Error('drj_config_invalida', 'Informe o código do sistema da consulta (Educacional = S).');
@@ -123,8 +124,15 @@ final class DRJ_Conferencia {
         include DRJ_PATH . 'templates/conferencia.php';
     }
 
+    /** "https://host:porta/qualquer/caminho?x" → "https://host:porta". */
+    public static function origin($url) {
+        $parts = wp_parse_url((string) $url);
+        if (!$parts || empty($parts['host'])) return '';
+        return 'https://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . (int) $parts['port'] : '');
+    }
+
     public static function endpoint($settings) {
-        $url = $settings['url'] . '/api/framework/v1/consultaSQLServer/RealizaConsulta/' . rawurlencode($settings['sentenca']) . '/' . rawurlencode($settings['coligada']) . '/' . rawurlencode($settings['sistema']);
+        $url = self::origin($settings['url']) . '/api/framework/v1/consultaSQLServer/RealizaConsulta/' . rawurlencode($settings['sentenca']) . '/' . rawurlencode($settings['coligada']) . '/' . rawurlencode($settings['sistema']);
         return $settings['parametros'] !== '' ? $url . '?parameters=' . rawurlencode($settings['parametros']) : $url;
     }
 
@@ -203,10 +211,24 @@ final class DRJ_Conferencia {
         $http = (int) wp_remote_retrieve_response_code($response);
         if ($http === 401 || $http === 403) return new WP_Error('drj_rm_acesso', 'O RM recusou o acesso (HTTP ' . $http . '). Confira usuário, senha e a permissão do usuário para executar a consulta.');
         if ($http === 404) return new WP_Error('drj_rm_endereco', 'O RM respondeu HTTP 404. Confira o endereço do servidor e se a API REST do RM está habilitada.');
-        if ($http !== 200) return new WP_Error('drj_rm_http', 'O RM respondeu HTTP ' . $http . '. Confira o código da consulta, a coligada, o sistema e os parâmetros.');
+        if ($http !== 200) return new WP_Error('drj_rm_http', 'O RM respondeu HTTP ' . $http . '. Confira o código da consulta, a coligada, o sistema e os parâmetros.' . self::rm_message(wp_remote_retrieve_body($response)));
         $body = json_decode(wp_remote_retrieve_body($response), true, 64, JSON_BIGINT_AS_STRING);
         if (json_last_error() !== JSON_ERROR_NONE) return new WP_Error('drj_rm_json', 'A resposta do RM não está em JSON. Confira se o endereço aponta para a API REST do RM.');
         return self::normalize_rows($body);
+    }
+
+    /** Trecho legível da mensagem de erro devolvida pelo RM (JSON ou texto), sem marcação. */
+    public static function rm_message($body) {
+        $body = (string) $body;
+        $data = json_decode($body, true);
+        if (is_array($data)) {
+            foreach (array('message', 'Message', 'detailedMessage', 'DetailedMessage', 'error', 'ExceptionMessage') as $key) {
+                if (isset($data[$key]) && is_string($data[$key]) && trim($data[$key]) !== '') { $body = $data[$key]; break; }
+            }
+        }
+        $text = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($body)));
+        if ($text === '') return '';
+        return ' Mensagem do RM: ' . (function_exists('mb_substr') ? mb_substr($text, 0, 300) : substr($text, 0, 300));
     }
 
     /** Dados do dashboard no formato usado pela comparação. */

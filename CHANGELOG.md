@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 4.8.3
+
+- Conferência TOTVS usa somente servidor e porta do endereço informado. Colar a URL do web service SOAP (`/wsConsultaSQL/IwsConsultaSQL`), da REST ou com `?wsdl` não gera mais HTTP 400; configurações já salvas funcionam sem salvar de novo e mantêm a senha.
+- Erros HTTP do RM incluem a mensagem devolvida pelo RM.
+
 ## 4.8.2
 
 - Erros da Conferência TOTVS voltam com HTTP 200 e a mensagem do plugin. Antes eram enviados como 502/500, e o Cloudflare trocava a resposta pela própria página de erro, escondendo o motivo real (conexão, acesso, tempo esgotado ou colunas).
