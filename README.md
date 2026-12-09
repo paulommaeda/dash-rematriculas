@@ -2,7 +2,7 @@
 
 Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de acompanhamento de rematrículas, dados financeiros, conferências por setor, integração com Fluent Forms e arquivamento reversível de desistências.
 
-**Versão: 4.7.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.7.0.zip)
+**Versão: 4.8.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.8.0.zip)
 
 ## Instalação
 
@@ -19,6 +19,23 @@ Quem já instalou a versão 4.0 mantém os dados e credenciais. Em uma instalaç
 No dashboard de rematrículas, o botão **📥 Exportar .xlsx** baixa uma planilha com os registros exibidos no momento: a visualização escolhida (em acompanhamento, arquivados ou todos) e os filtros de busca, status, nível, turma e datas. O arquivo inclui dados do aluno, status e data, valores e descontos, valor final, vencimento, parcelas, conferências por setor, atenção, observação e arquivamento. Valores e datas são células numéricas, prontas para somar e filtrar.
 
 A planilha é gerada no próprio navegador, sem enviar dados a outros serviços, e respeita o mesmo acesso do painel. Alterações pendentes são salvas antes da exportação.
+
+## Conferência com o TOTVS RM
+
+Em **Dash Rematrículas → Conferência TOTVS** (somente administradores), o plugin executa uma consulta SQL do RM pela API REST (`/api/framework/v1/consultaSQLServer/RealizaConsulta/{CODSENTENCA}/{coligada}/{sistema}`) e compara cada aluno pelo RA.
+
+Configure na própria tela o endereço HTTPS do RM, o código da consulta, a coligada, o sistema (Educacional = `S`), os parâmetros opcionais (`NOME=valor;OUTRO=valor`) e um usuário do RM com permissão para executar a consulta. A senha fica cifrada. A consulta precisa retornar uma linha por aluno com as colunas `RA`, `VALOR_INTEGRAL`, `DESCONTO_CONDICIONAL`, `DESCONTO_INCONDICIONAL`, `VALOR_FINAL` e `DATAVENCIMENTO`; `ALUNO`, `TURMA`, `RES_FINANCEIRO`, `STATUS` e `COMPETENCIA` são exibidas quando existirem.
+
+| Dash | TOTVS |
+| --- | --- |
+| Valor base | VALOR_INTEGRAL |
+| Desconto condicional | DESCONTO_CONDICIONAL |
+| Incondicional + indicação + irmãos | DESCONTO_INCONDICIONAL |
+| Valor final | VALOR_FINAL |
+| Vencimento (dia) | Dia de DATAVENCIMENTO |
+| Turma | TURMA, ignorando espaços, acentos e símbolos |
+
+O resultado mostra conferidos, divergentes, alunos só no TOTVS ou só no dash, desistências arquivadas que ainda têm contrato, RAs repetidos na consulta e pendentes sem contrato. Pode ser filtrado e exportado em .xlsx. A consulta é somente leitura e o retorno do RM não é gravado no WordPress.
 
 ## API de rematrículas e leitura do ERP
 

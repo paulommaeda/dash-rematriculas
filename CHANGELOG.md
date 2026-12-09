@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 4.8.0
+
+- Nova tela **Conferência TOTVS** (somente administradores) que executa uma consulta SQL do TOTVS RM pela API REST e compara, por RA, com o dashboard.
+- Compara turma, valor base × VALOR_INTEGRAL, condicional, incondicional + indicação + irmãos × DESCONTO_INCONDICIONAL, valor final e dia do vencimento × DATAVENCIMENTO.
+- Situações: conferido, divergente, só no TOTVS, só no dash, arquivado no dash com contrato, RA repetido no TOTVS e pendente sem contrato; pendente com contrato aparece como divergência de status.
+- Cartões de resumo, filtros por situação, campo divergente, turma e busca, e exportação do resultado em .xlsx.
+- Senha do RM armazenada cifrada; consulta somente leitura sob demanda, sem gravar o retorno do RM no WordPress.
+
 ## 4.7.0
 
 - Botão **Exportar .xlsx** no dashboard de rematrículas, com os registros exibidos conforme a visualização e os filtros atuais.

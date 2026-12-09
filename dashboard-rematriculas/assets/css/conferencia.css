@@ -1,0 +1,31 @@
+.drj-conf { max-width: 1500px; }
+.drj-conf-settings { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 16px; margin: 16px 0; max-width: 850px; }
+.drj-conf-settings summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.drj-conf-settings label { display: block; margin-top: 12px; font-weight: 600; }
+.drj-conf-settings input[type="url"], .drj-conf-settings input[type="text"], .drj-conf-settings input[type="password"] { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
+.drj-conf-settings .drj-conf-inline { font-weight: 400; }
+.drj-conf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+.drj-conf-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+.drj-conf-error { color: #b32d2e; font-weight: 600; }
+.drj-conf-cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.drj-conf-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 130px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; border-top: 4px solid #64748b; border-radius: 6px; cursor: pointer; text-align: left; }
+.drj-conf-card strong { font-size: 24px; line-height: 1.2; }
+.drj-conf-card:hover { box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.drj-conf-card.is-ok { border-top-color: #10b981; }
+.drj-conf-card.is-divergente { border-top-color: #dc2626; }
+.drj-conf-card.is-so_totvs, .drj-conf-card.is-so_dash { border-top-color: #f59e0b; }
+.drj-conf-card.is-arquivado, .drj-conf-card.is-duplicado { border-top-color: #7c3aed; }
+.drj-conf-card.is-pendente { border-top-color: #94a3b8; }
+.drj-conf-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0; }
+.drj-conf-filters label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.drj-conf-help { color: #50575e; }
+.drj-conf-table-wrap { overflow-x: auto; }
+.drj-conf-table td { vertical-align: top; }
+.drj-conf-table td small { display: block; color: #50575e; margin-top: 2px; }
+.drj-conf-rm { display: block; color: #b32d2e; font-weight: 600; }
+.drj-conf-rm::before { content: "TOTVS: "; font-weight: 400; font-size: 11px; }
+.drj-conf-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #1e293b; white-space: nowrap; }
+.drj-conf-badge.is-ok { background: #d1fae5; color: #065f46; }
+.drj-conf-badge.is-divergente { background: #fee2e2; color: #991b1b; }
+.drj-conf-badge.is-so_totvs, .drj-conf-badge.is-so_dash { background: #fef3c7; color: #92400e; }
+.drj-conf-badge.is-arquivado, .drj-conf-badge.is-duplicado { background: #ede9fe; color: #5b21b6; }
