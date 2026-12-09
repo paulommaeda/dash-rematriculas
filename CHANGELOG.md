@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 4.8.2
+
+- Erros da Conferência TOTVS voltam com HTTP 200 e a mensagem do plugin. Antes eram enviados como 502/500, e o Cloudflare trocava a resposta pela própria página de erro, escondendo o motivo real (conexão, acesso, tempo esgotado ou colunas).
+- Mensagem específica quando a página de erro do Cloudflare aparece.
+
 ## 4.8.1
 
 - Conferência TOTVS mostra o motivo real quando o WordPress não devolve o resultado: tempo limite da hospedagem, erro do PHP, bloqueio de firewall ou aviso misturado à resposta, com o código HTTP e um trecho da página.

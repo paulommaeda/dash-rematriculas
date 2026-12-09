@@ -126,7 +126,8 @@
             const body = String(text || '');
             const detail = body.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
             let hint = 'O WordPress não devolveu o resultado da consulta.';
-            if (status === 504 || status === 524 || /maximum execution time|tempo m[aá]ximo/i.test(body)) hint = 'A consulta ao RM passou do tempo limite da hospedagem. Confira se o servidor do RM está acessível pela internet e responde rápido, ou filtre a consulta no RM.';
+            if (/cloudflare/i.test(body) && status >= 500) hint = 'O Cloudflare não recebeu resposta válida do servidor do site enquanto a consulta ao RM rodava. Tente de novo; se repetir, o servidor está encerrando a requisição antes do fim.';
+            else if (status === 504 || status === 524 || /maximum execution time|tempo m[aá]ximo/i.test(body)) hint = 'A consulta ao RM passou do tempo limite da hospedagem. Confira se o servidor do RM está acessível pela internet e responde rápido, ou filtre a consulta no RM.';
             else if (/fatal error|erro cr[ií]tico|critical error/i.test(body)) hint = 'O PHP encontrou um erro ao executar a consulta.';
             else if (status === 403 || status === 406) hint = 'A hospedagem ou um firewall bloqueou a requisição.';
             else if (status >= 200 && status < 300 && detail) hint = 'Algum aviso do PHP ou de outro plugin saiu junto com a resposta.';

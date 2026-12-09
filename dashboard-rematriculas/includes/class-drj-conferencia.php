@@ -237,7 +237,9 @@ final class DRJ_Conferencia {
     public static function ajax_compare() {
         if (!current_user_can('manage_options')) wp_send_json_error(array('msg' => 'Acesso restrito a administradores.'), 403);
         check_ajax_referer('drj_rm_conferencia', 'nonce');
-        if (!DRJ_Database::ready()) wp_send_json_error(array('msg' => 'Atualize o banco do painel antes de conferir.'), 503);
+        // Erros vão com HTTP 200 e success=false: proxies como o Cloudflare substituem
+        // respostas 5xx pela própria página e escondem a mensagem do plugin.
+        if (!DRJ_Database::ready()) wp_send_json_error(array('msg' => 'Atualize o banco do painel antes de conferir.'));
         if (function_exists('set_time_limit')) @set_time_limit(60);
         // Avisos do PHP ou de outros plugins não podem corromper o JSON da resposta.
         ob_start();
@@ -246,15 +248,15 @@ final class DRJ_Conferencia {
         try {
             $rm = self::fetch();
             if (is_wp_error($rm)) {
-                $error = array($rm->get_error_message(), 502);
+                $error = array($rm->get_error_message());
             } else {
                 $payload = array('rm' => $rm, 'dash' => self::dashboard_rows(), 'time' => wp_date('d/m/Y H:i:s'));
             }
         } catch (Throwable $exception) {
-            $error = array('Não foi possível concluir a conferência: ' . $exception->getMessage(), 500);
+            $error = array('Não foi possível concluir a conferência: ' . $exception->getMessage());
         }
         if (ob_get_level() > 0) ob_end_clean();
-        if ($error) wp_send_json_error(array('msg' => $error[0]), $error[1]);
+        if ($error) wp_send_json_error(array('msg' => $error[0]));
         wp_send_json_success($payload);
     }
 }
