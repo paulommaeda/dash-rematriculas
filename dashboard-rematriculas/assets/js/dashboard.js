@@ -169,6 +169,7 @@
                 }
                 if (action === 'confirm-archive') await this.archive(id, button);
                 if (action === 'sync') await this.sync(button);
+                if (action === 'export') await this.exportXlsx(button);
             } catch (error) { this.notify(error.message, true); }
         }
 
@@ -354,6 +355,77 @@
                 this.syncing = false;
                 button.disabled = false;
                 button.textContent = '🔄 Sincronizar Agora';
+            }
+        }
+
+        // Exporta exatamente os registros exibidos com os filtros atuais, com os valores salvos na tela.
+        async exportXlsx(button) {
+            if (!window.DRJXlsx) throw new Error('O exportador não foi carregado. Atualize a página.');
+            button.disabled = true;
+            button.textContent = 'Gerando planilha…';
+            try {
+                for (const id of [...this.unsaved]) await this.flush(id);
+                await Promise.all([...this.queues.values()]);
+                if (this.unsaved.size) throw new Error('Salve os valores pendentes antes de exportar.');
+                const financial = Boolean(this.config.canManageFinancial);
+                const sectors = [['comercial', 'Conf. comercial'], ['secretaria', 'Conf. secretaria'], ['financeiro', 'Conf. financeiro'], ['ti', 'Conf. TI']];
+                const columns = [
+                    {title: 'RA', type: 'text', width: 14},
+                    {title: 'Nome do aluno', type: 'text', width: 38},
+                    {title: 'Turma', type: 'text', width: 14},
+                    {title: 'Nível', type: 'text', width: 8},
+                    {title: 'Tipo', type: 'text', width: 10},
+                    {title: 'Status', type: 'text', width: 15},
+                    {title: 'Data da rematrícula', type: 'date', width: 14},
+                    ...(financial ? [
+                        {title: 'Valor base', type: 'money', width: 14},
+                        {title: 'Desc. condicional', type: 'money', width: 14},
+                        {title: 'Desc. incondicional', type: 'money', width: 14},
+                        {title: 'Desc. indicação', type: 'money', width: 14},
+                        {title: 'Desc. irmãos', type: 'money', width: 14},
+                        {title: 'Valor final', type: 'money', width: 14},
+                        {title: 'Vencimento (dia)', type: 'int', width: 10},
+                        {title: 'Parcelas', type: 'int', width: 9},
+                    ] : []),
+                    ...sectors.map(([, title]) => ({title, type: 'text', width: 12})),
+                    {title: 'Atenção', type: 'text', width: 9},
+                    {title: 'Observação', type: 'text', width: 45},
+                    {title: 'Arquivado', type: 'text', width: 10},
+                    {title: 'Data do arquivamento', type: 'date', width: 14},
+                    {title: 'Motivo do arquivamento', type: 'text', width: 40},
+                ];
+                const levels = {EF: 'EF', EM: 'EM', OUTRO: 'Outro'};
+                const rows = [];
+                this.rows.forEach((row, id) => {
+                    if (row.hidden) return;
+                    const student = this.students.get(id);
+                    const values = financial ? this.financialValues(row) : {};
+                    const money = key => Number(values[key] || 0);
+                    const finalValue = money('valor_2027') - ['desc_condicional', 'desc_incondicional', 'desc_indicacao', 'desc_irmaos'].reduce((total, key) => total + money(key), 0);
+                    const checks = Object.fromEntries([...row.querySelectorAll('[data-action="check"]')].map(check => [check.dataset.sector, check.dataset.status === '1']));
+                    rows.push([
+                        student.ra, student.nome, student.turma, levels[student.nivel] || student.nivel,
+                        student.novo ? 'Novo' : 'Antigo',
+                        student.novo ? 'Novo' : (student.status ? 'Rematriculado' : 'Pendente'),
+                        student.data,
+                        ...(financial ? [money('valor_2027'), money('desc_condicional'), money('desc_incondicional'), money('desc_indicacao'), money('desc_irmaos'), Math.round(finalValue * 100) / 100, Number(values.vencimento), Number(values.parcelas)] : []),
+                        ...sectors.map(([sector]) => checks[sector] ? 'Sim' : 'Não'),
+                        student.atencao ? 'Sim' : 'Não',
+                        student.observacao,
+                        student.arquivado ? 'Sim' : 'Não',
+                        student.arquivado ? student.data_arquivamento : '',
+                        student.arquivado ? student.motivo : '',
+                    ]);
+                });
+                if (!rows.length) throw new Error('Nenhum registro exibido para exportar. Ajuste os filtros.');
+                const views = {ativos: 'acompanhamento', arquivados: 'arquivados', todos: 'todos'};
+                const today = new Date();
+                const stamp = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+                window.DRJXlsx.download(`rematriculas-${views[this.config.view] || 'acompanhamento'}-${stamp}.xlsx`, window.DRJXlsx.build('Rematrículas', columns, rows));
+                this.notify(`Planilha gerada com ${rows.length} registro(s).`);
+            } finally {
+                button.disabled = false;
+                button.textContent = '📥 Exportar .xlsx';
             }
         }
 

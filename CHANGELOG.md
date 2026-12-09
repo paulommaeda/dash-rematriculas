@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 4.7.0
+
+- Botão **Exportar .xlsx** no dashboard de rematrículas, com os registros exibidos conforme a visualização e os filtros atuais.
+- Planilha com RA (texto, preservando zeros), nome, turma, nível, tipo, status, data, valores e descontos, valor final, vencimento, parcelas, conferências por setor, atenção, observação e dados de arquivamento.
+- Valores em R$ e datas como células numéricas, cabeçalho fixo e filtro automático; abre no Excel, LibreOffice e Google Planilhas.
+- Arquivo gerado no próprio navegador, sem bibliotecas externas e sem envio de dados a terceiros. Alterações pendentes são salvas antes da exportação.
+
 ## 4.6.0
 
 - Página administrativa de logs com origem, ID/protocolo, RA, versão, primeira/última leitura, contadores, resultado e motivo; filtros, paginação e histórico por requerimento.

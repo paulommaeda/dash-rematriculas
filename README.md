@@ -2,7 +2,7 @@
 
 Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de acompanhamento de rematrículas, dados financeiros, conferências por setor, integração com Fluent Forms e arquivamento reversível de desistências.
 
-**Versão: 4.6.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.6.0.zip)
+**Versão: 4.7.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.7.0.zip)
 
 ## Instalação
 
@@ -13,6 +13,12 @@ Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de ac
 O ZIP contém a pasta `dashboard-rematriculas`, preservando o caminho do plugin 4.0. O ZIP automático de código-fonte gerado pelo GitHub não é o pacote de instalação.
 
 Quem já instalou a versão 4.0 mantém os dados e credenciais. Em uma instalação nova ou atualização direta da versão 3.9, configure a senha do painel e a chave da API em **Dash Rematrículas → Configurações**. A versão pública não contém senhas ou chaves fixas. Também é possível definir `DRJ_DASHBOARD_PASSWORD` e `DRJ_API_SECRET` no `wp-config.php`.
+
+## Exportar para Excel
+
+No dashboard de rematrículas, o botão **📥 Exportar .xlsx** baixa uma planilha com os registros exibidos no momento: a visualização escolhida (em acompanhamento, arquivados ou todos) e os filtros de busca, status, nível, turma e datas. O arquivo inclui dados do aluno, status e data, valores e descontos, valor final, vencimento, parcelas, conferências por setor, atenção, observação e arquivamento. Valores e datas são células numéricas, prontas para somar e filtrar.
+
+A planilha é gerada no próprio navegador, sem enviar dados a outros serviços, e respeita o mesmo acesso do painel. Alterações pendentes são salvas antes da exportação.
 
 ## API de rematrículas e leitura do ERP
 

@@ -4,7 +4,8 @@ defined('ABSPATH') || exit;
 final class DRJ_Dashboard {
     public static function assets() {
         wp_enqueue_style('drj-dashboard', DRJ_URL . 'assets/css/dashboard.css', array(), DRJ_VERSION);
-        wp_enqueue_script('drj-dashboard', DRJ_URL . 'assets/js/dashboard.js', array(), DRJ_VERSION, true);
+        wp_enqueue_script('drj-xlsx', DRJ_URL . 'assets/js/xlsx-writer.js', array(), DRJ_VERSION, true);
+        wp_enqueue_script('drj-dashboard', DRJ_URL . 'assets/js/dashboard.js', array('drj-xlsx'), DRJ_VERSION, true);
     }
 
     public static function frontend_assets() {

@@ -4,6 +4,7 @@
     <div class="drj-header">
         <div><h1>Dashboard de Rematrículas</h1><p><?php echo $can_manage_financial ? 'Valor base e condicional seguem o cadastro central. Os demais descontos são salvos automaticamente.' : 'Acompanhe matrículas, conferências e observações. Clique no nome para ver detalhes e arquivar desistências.'; ?></p></div>
         <div class="drj-header-actions">
+            <button type="button" class="drj-btn-sync drj-btn-export" data-action="export" title="Baixa os registros exibidos com os filtros atuais">📥 Exportar .xlsx</button>
             <button type="button" class="drj-btn-sync" data-action="sync">🔄 Sincronizar Agora</button>
             <?php if ($frontend && !current_user_can('manage_options')) : ?>
                 <form method="post"><input type="hidden" name="drj_auth_action" value="logout"><input type="hidden" name="nonce" value="<?php echo esc_attr(DRJ_Auth::nonce()); ?>"><button type="submit" class="drj-link">Sair do painel</button></form>
