@@ -188,12 +188,17 @@ final class DRJ_Conferencia {
             return new WP_Error('drj_rm_nao_configurado', 'Configure o endereço do RM, o usuário, a senha e o código da consulta. Se as chaves do WordPress mudaram, informe a senha novamente.');
         }
         // wp_remote_get permite portas próprias do RM (ex.: 8051). O endereço é definido só por administradores e exige HTTPS.
+        // Fica abaixo do limite comum de 30 s do PHP, para devolver um erro legível em vez de uma página de erro.
         $response = wp_remote_get(self::endpoint($settings), array(
-            'timeout' => 45, 'redirection' => 0, 'sslverify' => true, 'limit_response_size' => 16 * 1024 * 1024,
+            'timeout' => 20, 'redirection' => 0, 'sslverify' => true, 'limit_response_size' => 16 * 1024 * 1024,
             'headers' => array('Accept' => 'application/json', 'Authorization' => 'Basic ' . base64_encode($settings['username'] . ':' . $password)),
         ));
         if (is_wp_error($response)) {
-            return new WP_Error('drj_rm_conexao', 'Não foi possível conectar ao RM: ' . $response->get_error_message() . ' Verifique o endereço, a porta e se o servidor do RM aceita conexões da hospedagem.');
+            $message = $response->get_error_message();
+            if (stripos($message, 'timed out') !== false || stripos($message, 'cURL error 28') !== false) {
+                return new WP_Error('drj_rm_tempo', 'O RM não respondeu em 20 segundos. Confira se o endereço e a porta estão acessíveis pela internet (a hospedagem precisa alcançar o RM) e se a consulta é rápida. Detalhe: ' . $message);
+            }
+            return new WP_Error('drj_rm_conexao', 'Não foi possível conectar ao RM: ' . $message . ' Verifique o endereço, a porta, o certificado HTTPS e se o servidor do RM aceita conexões da hospedagem.');
         }
         $http = (int) wp_remote_retrieve_response_code($response);
         if ($http === 401 || $http === 403) return new WP_Error('drj_rm_acesso', 'O RM recusou o acesso (HTTP ' . $http . '). Confira usuário, senha e a permissão do usuário para executar a consulta.');
@@ -233,12 +238,23 @@ final class DRJ_Conferencia {
         if (!current_user_can('manage_options')) wp_send_json_error(array('msg' => 'Acesso restrito a administradores.'), 403);
         check_ajax_referer('drj_rm_conferencia', 'nonce');
         if (!DRJ_Database::ready()) wp_send_json_error(array('msg' => 'Atualize o banco do painel antes de conferir.'), 503);
+        if (function_exists('set_time_limit')) @set_time_limit(60);
+        // Avisos do PHP ou de outros plugins não podem corromper o JSON da resposta.
+        ob_start();
+        $error = null;
+        $payload = null;
         try {
             $rm = self::fetch();
-            if (is_wp_error($rm)) wp_send_json_error(array('msg' => $rm->get_error_message()), 502);
-            wp_send_json_success(array('rm' => $rm, 'dash' => self::dashboard_rows(), 'time' => wp_date('d/m/Y H:i:s')));
-        } catch (Throwable $error) {
-            wp_send_json_error(array('msg' => 'Não foi possível concluir a conferência. Tente novamente.'), 500);
+            if (is_wp_error($rm)) {
+                $error = array($rm->get_error_message(), 502);
+            } else {
+                $payload = array('rm' => $rm, 'dash' => self::dashboard_rows(), 'time' => wp_date('d/m/Y H:i:s'));
+            }
+        } catch (Throwable $exception) {
+            $error = array('Não foi possível concluir a conferência: ' . $exception->getMessage(), 500);
         }
+        if (ob_get_level() > 0) ob_end_clean();
+        if ($error) wp_send_json_error(array('msg' => $error[0]), $error[1]);
+        wp_send_json_success($payload);
     }
 }

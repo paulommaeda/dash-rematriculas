@@ -72,7 +72,9 @@ check(is_wp_error(DRJ_Conferencia::fetch()) && strpos(DRJ_Conferencia::fetch()->
 $GLOBALS['drj_http'] = array('code' => 200, 'body' => '<html>login</html>');
 check(is_wp_error(DRJ_Conferencia::fetch()), 'resposta que não é JSON é recusada');
 $GLOBALS['drj_http'] = new WP_Error('http_request_failed', 'cURL error 28: timeout.');
-check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'timeout') !== false, 'falha de conexão mostra o motivo');
+check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'não respondeu em 20 segundos') !== false && $GLOBALS['drj_request'][1]['timeout'] < 30, 'tempo esgotado explica o problema, abaixo do limite de 30 s do PHP');
+$GLOBALS['drj_http'] = new WP_Error('http_request_failed', 'cURL error 60: SSL certificate problem.');
+check(strpos(DRJ_Conferencia::fetch()->get_error_message(), 'SSL certificate') !== false, 'falha de conexão mostra o motivo');
 DRJ_Conferencia::save(array('url' => 'https://outro-rm.escola.test', 'username' => 'leitura', 'password' => '', 'sentenca' => 'CONF.REMAT', 'coligada' => '1', 'sistema' => 'S'));
 check(DRJ_Conferencia::settings()['password'] === '', 'trocar o servidor exige nova senha');
 echo $total . ' verificações' . PHP_EOL;

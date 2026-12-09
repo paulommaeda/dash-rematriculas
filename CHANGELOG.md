@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 4.8.1
+
+- Conferência TOTVS mostra o motivo real quando o WordPress não devolve o resultado: tempo limite da hospedagem, erro do PHP, bloqueio de firewall ou aviso misturado à resposta, com o código HTTP e um trecho da página.
+- Espera pelo RM reduzida para 20 segundos, abaixo do limite comum do PHP, com mensagem específica de tempo esgotado.
+- Avisos do PHP ou de outros plugins não corrompem mais a resposta da conferência.
+- Botão Exportar .xlsx da conferência fica oculto até haver resultado.
+
 ## 4.8.0
 
 - Nova tela **Conferência TOTVS** (somente administradores) que executa uma consulta SQL do TOTVS RM pela API REST e compara, por RA, com o dashboard.

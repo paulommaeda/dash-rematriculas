@@ -1,4 +1,6 @@
 .drj-conf { max-width: 1500px; }
+/* O estilo .button do wp-admin sobrescreve o atributo hidden. */
+.drj-conf [hidden] { display: none !important; }
 .drj-conf-settings { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 16px; margin: 16px 0; max-width: 850px; }
 .drj-conf-settings summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .drj-conf-settings label { display: block; margin-top: 12px; font-weight: 600; }

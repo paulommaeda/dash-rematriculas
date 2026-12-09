@@ -102,8 +102,10 @@
                 form.append('action', 'drj_rm_conferencia');
                 form.append('nonce', this.root.dataset.nonce);
                 const response = await fetch(this.root.dataset.url, {method: 'POST', credentials: 'same-origin', body: form});
+                const text = await response.text();
                 let data;
-                try { data = await response.json(); } catch { throw new Error('Resposta inválida do WordPress. Atualize a página e tente novamente.'); }
+                try { data = JSON.parse(text); } catch { throw new Error(this.describe(response.status, text)); }
+                if (data === -1 || data === 0) throw new Error('A sessão expirou ou a ação não está disponível. Atualize a página e tente novamente.');
                 if (!data.success) throw new Error(data.data?.msg || 'Não foi possível consultar o TOTVS.');
                 this.result = compare(data.data.rm, data.data.dash);
                 this.fillOptions();
@@ -117,6 +119,18 @@
             } finally {
                 button.disabled = false;
             }
+        }
+
+        /** Explica respostas que não são JSON: limite de tempo, erro do PHP ou bloqueio da hospedagem. */
+        describe(status, text) {
+            const body = String(text || '');
+            const detail = body.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+            let hint = 'O WordPress não devolveu o resultado da consulta.';
+            if (status === 504 || status === 524 || /maximum execution time|tempo m[aá]ximo/i.test(body)) hint = 'A consulta ao RM passou do tempo limite da hospedagem. Confira se o servidor do RM está acessível pela internet e responde rápido, ou filtre a consulta no RM.';
+            else if (/fatal error|erro cr[ií]tico|critical error/i.test(body)) hint = 'O PHP encontrou um erro ao executar a consulta.';
+            else if (status === 403 || status === 406) hint = 'A hospedagem ou um firewall bloqueou a requisição.';
+            else if (status >= 200 && status < 300 && detail) hint = 'Algum aviso do PHP ou de outro plugin saiu junto com a resposta.';
+            return `${hint} (HTTP ${status})${detail ? ' Detalhe: ' + detail : ''}`;
         }
 
         fillOptions() {
