@@ -110,6 +110,13 @@
 .drj-app .drj-filtros select, .drj-app .drj-filtros input { margin-top:6px; font-weight:400; }
 .drj-class-chart { margin-bottom:24px; }
 .drj-results { color:#64748b; font-size:13px; }
+.drj-conf-resumo { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:12px; }
+.drj-conf-resumo:empty { display:none; }
+.drj-conf-resumo-titulo { color:#64748b; font-weight:600; margin-right:4px; }
+.drj-app .drj-conf-chip { font:inherit; font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid; cursor:pointer; background:#fff; }
+.drj-app .drj-conf-chip.tem-falta { color:#b91c1c; border-color:#fca5a5; background:#fef2f2; }
+.drj-app .drj-conf-chip.completo { color:#047857; border-color:#6ee7b7; background:#ecfdf5; }
+.drj-app .drj-conf-chip.is-current { box-shadow:0 0 0 2px #6366f1; }
 .drj-app .drj-student-name { color:#4f46e5; font-family:inherit; font-weight:800; font-size:13px; line-height:1.4; background:none; border:0; padding:0; cursor:pointer; text-align:left; min-width:170px; }
 .drj-row-save { display:block; color:#64748b; font-size:10px; white-space:nowrap; }
 .drj-app .drj-link { border:0; background:none; color:#4f46e5; padding:0; cursor:pointer; text-decoration:underline; font:inherit; }

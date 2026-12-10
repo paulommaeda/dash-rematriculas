@@ -2,7 +2,7 @@
 
 Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de acompanhamento de rematrículas, dados financeiros, conferências por setor, integração com Fluent Forms e arquivamento reversível de desistências.
 
-**Versão: 4.8.3** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.8.3.zip)
+**Versão: 4.9.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.9.0.zip)
 
 ## Instalação
 
@@ -13,6 +13,12 @@ Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de ac
 O ZIP contém a pasta `dashboard-rematriculas`, preservando o caminho do plugin 4.0. O ZIP automático de código-fonte gerado pelo GitHub não é o pacote de instalação.
 
 Quem já instalou a versão 4.0 mantém os dados e credenciais. Em uma instalação nova ou atualização direta da versão 3.9, configure a senha do painel e a chave da API em **Dash Rematrículas → Configurações**. A versão pública não contém senhas ou chaves fixas. Também é possível definir `DRJ_DASHBOARD_PASSWORD` e `DRJ_API_SECRET` no `wp-config.php`.
+
+## Filtro de conferência por setor
+
+Nos filtros do dashboard, **Conferência · setor** e **Conferência · situação** mostram o que cada setor (COM, SEC, FIN, TI) já conferiu ou ainda falta conferir. Ao escolher um setor, a situação passa para **Falta conferir**. Com **Todos os setores**, "Falta conferir" lista quem tem algum setor pendente e "Já conferido" lista quem tem os quatro conferidos.
+
+Abaixo dos filtros, um resumo mostra por setor quantos alunos em acompanhamento já foram conferidos, considerando os demais filtros. Clicar em um setor do resumo abre a lista do que falta. Ao conferir um aluno, ele sai da lista "Falta conferir" e o resumo é atualizado. A exportação .xlsx respeita esse filtro.
 
 ## Exportar para Excel
 

@@ -27,7 +27,10 @@
             <div><label>Turma<select data-filter="class"><option value="">Todas</option><?php foreach ($classes as $class) : ?><option value="<?php echo esc_attr($class); ?>"><?php echo esc_html($class); ?></option><?php endforeach; ?></select></label></div>
             <div><label>Data início<input type="date" data-filter="start"></label></div>
             <div><label>Data fim<input type="date" data-filter="end"></label></div>
+            <div><label>Conferência · setor<select data-filter="sector"><option value="">Todos os setores</option><option value="comercial">Comercial (COM)</option><option value="secretaria">Secretaria (SEC)</option><option value="financeiro">Financeiro (FIN)</option><option value="ti">Tecnologia (TI)</option></select></label></div>
+            <div><label>Conferência · situação<select data-filter="checked"><option value="">Todas</option><option value="0">⏳ Falta conferir</option><option value="1">✅ Já conferido</option></select></label></div>
         </div>
+        <div class="drj-conf-resumo" aria-live="polite"></div>
     </div>
     <div class="drj-grid-topo">
         <?php foreach (array('total' => array('Em acompanhamento', '#64748b'), 'remat' => array('Rematriculados', '#10b981'), 'novos' => array('Novos alunos', '#3b82f6'), 'pend' => array('Pendentes', '#f59e0b'), 'conv' => array('Conversão ativa', '#6366f1')) as $metric => $details) : ?>

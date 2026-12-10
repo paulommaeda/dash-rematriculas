@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 4.9.0
+
+- Filtro de conferência no dashboard: escolha o setor (COM, SEC, FIN, TI ou todos) e a situação (falta conferir ou já conferido). Escolher um setor já mostra o que falta.
+- Resumo por setor abaixo dos filtros com conferidos/total e quantos faltam; clicar abre a lista do que falta naquele setor.
+- Conferir um aluno atualiza a lista e o resumo na hora.
+
 ## 4.8.3
 
 - Conferência TOTVS usa somente servidor e porta do endereço informado. Colar a URL do web service SOAP (`/wsConsultaSQL/IwsConsultaSQL`), da REST ou com `?wsdl` não gera mais HTTP 400; configurações já salvas funcionam sem salvar de novo e mantêm a senha.

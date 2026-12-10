@@ -4,6 +4,7 @@
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const money = value => Number(value || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     const date = value => value ? value.slice(0, 10).split('-').reverse().join('/') : 'Pendente';
+    const SECTORS = [['comercial', 'COM'], ['secretaria', 'SEC'], ['financeiro', 'FIN'], ['ti', 'TI']];
 
     class Dashboard {
         constructor(root) {
@@ -96,6 +97,11 @@
         }
 
         change(event) {
+            // Escolher um setor sem situação já mostra o que falta conferir, que é o uso mais comum.
+            if (event.target.matches('[data-filter="sector"]') && event.target.value) {
+                const situation = this.root.querySelector('[data-filter="checked"]');
+                if (!situation.value) situation.value = '0';
+            }
             if (event.target.matches('[data-filter]')) this.filter();
             if (event.target.matches('[data-financial]') && !event.target.readOnly && !event.target.disabled) {
                 this.flush(event.target.closest('[data-student-id]').dataset.studentId).catch(() => {});
@@ -170,6 +176,7 @@
                 if (action === 'confirm-archive') await this.archive(id, button);
                 if (action === 'sync') await this.sync(button);
                 if (action === 'export') await this.exportXlsx(button);
+                if (action === 'conf-filter') this.showMissing(button.dataset.sector);
             } catch (error) { this.notify(error.message, true); }
         }
 
@@ -194,6 +201,7 @@
                     const result = await this.request('salvar_check', {id, tipo: button.dataset.sector, valor: value});
                     this.setCheck(button, value);
                     this.rowColor(this.rows.get(id));
+                    this.filter();
                     if (result.warning) this.notify(result.warning, true);
                 });
             } finally { button.disabled = false; }
@@ -429,18 +437,36 @@
             }
         }
 
+        checks(row) {
+            return Object.fromEntries([...row.querySelectorAll('[data-action="check"]')].map(button => [button.dataset.sector, button.dataset.status === '1']));
+        }
+
+        // Setor escolhido: só aquele setor. "Todos os setores": falta = algum setor pendente; conferido = os quatro conferidos.
+        static conferred(checks, sector) {
+            return sector ? Boolean(checks[sector]) : Object.values(checks).every(Boolean);
+        }
+
         filter() {
             const filters = Object.fromEntries([...this.root.querySelectorAll('[data-filter]')].map(input => [input.dataset.filter, input.value]));
             const search = normalize(filters.name);
             const active = [];
-            let visible = 0, archived = 0;
+            const summary = Object.fromEntries(SECTORS.map(([sector]) => [sector, 0]));
+            let visible = 0, archived = 0, base = 0;
             this.students.forEach((student, id) => {
+                const row = this.rows.get(id);
                 let show = (!search || normalize(student.nome).includes(search) || normalize(student.ra).includes(search)) && (!filters.class || filters.class === student.turma) && (!filters.level || filters.level === student.nivel);
                 if (filters.status === 'novo') show = show && student.novo;
                 if (filters.status === '1') show = show && !student.novo && student.status === 1;
                 if (filters.status === '0') show = show && !student.novo && student.status === 0;
                 if (filters.start || filters.end) show = show && Boolean(student.data) && (!filters.start || student.data >= filters.start) && (!filters.end || student.data <= filters.end);
-                this.rows.get(id).hidden = !show;
+                const checks = this.checks(row);
+                // O resumo por setor conta os alunos em acompanhamento dos demais filtros, antes do filtro de conferência.
+                if (show && !student.arquivado) {
+                    base++;
+                    SECTORS.forEach(([sector]) => { if (checks[sector]) summary[sector]++; });
+                }
+                if (filters.checked !== '' && filters.checked !== undefined) show = show && Dashboard.conferred(checks, filters.sector) === (filters.checked === '1');
+                row.hidden = !show;
                 if (show) {
                     visible++;
                     if (student.arquivado) archived++;
@@ -453,7 +479,24 @@
             Object.entries(metrics).forEach(([key, value]) => { this.root.querySelector(`[data-metric="${key}"]`).textContent = value; });
             this.root.querySelector('.drj-results').textContent = `${visible} registro(s) exibido(s) · ${active.length} em acompanhamento · ${archived} arquivado(s).`;
             this.root.querySelector('.drj-empty').hidden = visible !== 0;
+            this.conferenceSummary(summary, base, filters);
             this.charts(active);
+        }
+
+        conferenceSummary(summary, base, filters) {
+            const box = this.root.querySelector('.drj-conf-resumo');
+            if (!box) return;
+            box.innerHTML = '<span class="drj-conf-resumo-titulo">Conferências em acompanhamento:</span>' + SECTORS.map(([sector, label]) => {
+                const done = summary[sector], missing = base - done;
+                const current = filters.sector === sector && filters.checked === '0';
+                return `<button type="button" class="drj-conf-chip ${missing ? 'tem-falta' : 'completo'} ${current ? 'is-current' : ''}" data-action="conf-filter" data-sector="${sector}" title="Mostrar o que falta conferir no setor ${escape(label)}"><strong>${escape(label)}</strong> ${done}/${base} · ${missing ? `falta${missing > 1 ? 'm' : ''} ${missing}` : 'tudo conferido'}</button>`;
+            }).join('');
+        }
+
+        showMissing(sector) {
+            this.root.querySelector('[data-filter="sector"]').value = sector;
+            this.root.querySelector('[data-filter="checked"]').value = '0';
+            this.filter();
         }
 
         charts(students) {
