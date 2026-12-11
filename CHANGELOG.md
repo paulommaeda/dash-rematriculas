@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 4.10.0
+
+- Filtros Status, Nível de ensino, Turma, Conferência · setor e Conferência · situação viraram listas com caixas de seleção: dá para marcar mais de uma opção (por exemplo, alunos novos + pendentes, ou várias turmas). Nenhuma marcada = todos.
+- Com vários setores marcados, "Falta conferir" lista quem tem pendência em pelo menos um deles e "Já conferido" lista quem está conferido em todos eles.
+
 ## 4.9.0
 
 - Filtro de conferência no dashboard: escolha o setor (COM, SEC, FIN, TI ou todos) e a situação (falta conferir ou já conferido). Escolher um setor já mostra o que falta.

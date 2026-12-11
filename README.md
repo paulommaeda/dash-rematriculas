@@ -2,7 +2,7 @@
 
 Plugin WordPress do Colégio Journey, desenvolvido por Paulo Maeda. Painel de acompanhamento de rematrículas, dados financeiros, conferências por setor, integração com Fluent Forms e arquivamento reversível de desistências.
 
-**Versão: 4.9.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.9.0.zip)
+**Versão: 4.10.0** · [Baixar ZIP para instalar](https://raw.githubusercontent.com/paulommaeda/dash-rematriculas/main/dist/dashboard-rematriculas-4.10.0.zip)
 
 ## Instalação
 
@@ -16,7 +16,9 @@ Quem já instalou a versão 4.0 mantém os dados e credenciais. Em uma instalaç
 
 ## Filtro de conferência por setor
 
-Nos filtros do dashboard, **Conferência · setor** e **Conferência · situação** mostram o que cada setor (COM, SEC, FIN, TI) já conferiu ou ainda falta conferir. Ao escolher um setor, a situação passa para **Falta conferir**. Com **Todos os setores**, "Falta conferir" lista quem tem algum setor pendente e "Já conferido" lista quem tem os quatro conferidos.
+Nos filtros do dashboard, **Conferência · setor** e **Conferência · situação** mostram o que cada setor (COM, SEC, FIN, TI) já conferiu ou ainda falta conferir. Ao escolher um setor, a situação passa para **Falta conferir**. Com vários setores marcados (ou nenhum, que vale pelos quatro), "Falta conferir" lista quem tem pendência em pelo menos um deles e "Já conferido" lista quem está conferido em todos.
+
+Status, Nível de ensino, Turma e os dois filtros de conferência são listas com caixas de seleção: marque uma ou mais opções; nenhuma marcada mostra todos.
 
 Abaixo dos filtros, um resumo mostra por setor quantos alunos em acompanhamento já foram conferidos, considerando os demais filtros. Clicar em um setor do resumo abre a lista do que falta. Ao conferir um aluno, ele sai da lista "Falta conferir" e o resumo é atualizado. A exportação .xlsx respeita esse filtro.
 

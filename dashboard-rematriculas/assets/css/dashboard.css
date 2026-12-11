@@ -110,7 +110,20 @@
 .drj-app .drj-filtros select, .drj-app .drj-filtros input { margin-top:6px; font-weight:400; }
 .drj-class-chart { margin-bottom:24px; }
 .drj-results { color:#64748b; font-size:13px; }
-.drj-conf-resumo { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:12px; }
+.drj-filtros .drj-filter-title { font-size:11px; font-weight:600; color:#64748b; display:block; text-transform:uppercase; letter-spacing:.5px; }
+.drj-app .drj-filtros select[hidden], .drj-app .drj-ms-panel[hidden] { display:none !important; }
+.drj-ms { position:relative; margin-top:6px; }
+.drj-app .drj-ms-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:10px; border-radius:4px; border:1px solid #cbd5e1; font:inherit; font-size:13px; color:#0f172a; background:#f8fafc; cursor:pointer; text-align:left; box-sizing:border-box; }
+.drj-app .drj-ms-btn::after { content:""; border:solid #334155; border-width:0 2px 2px 0; padding:3px; transform:rotate(45deg) translateY(-2px); flex:none; }
+.drj-app .drj-ms-btn:focus, .drj-ms-btn[aria-expanded="true"] { border-color:#6366f1; outline:none; }
+.drj-ms.is-active .drj-ms-btn { border-color:#6366f1; background:#eef2ff; font-weight:600; }
+.drj-ms-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.drj-ms-panel { position:absolute; z-index:50; top:calc(100% + 4px); left:0; min-width:100%; max-height:300px; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 8px 24px rgba(15,23,42,.15); padding:6px 0; box-sizing:border-box; }
+.drj-app .drj-filtros .drj-ms-panel label { display:flex; align-items:center; gap:8px; margin:0; padding:7px 12px; font-size:13px; font-weight:400; color:#0f172a; text-transform:none; letter-spacing:0; white-space:nowrap; cursor:pointer; }
+.drj-app .drj-filtros .drj-ms-panel label:hover { background:#f1f5f9; }
+.drj-app .drj-filtros .drj-ms-panel .drj-ms-all { border-bottom:1px solid #e2e8f0; font-weight:600; }
+.drj-app .drj-filtros .drj-ms-panel input { width:16px; height:16px; margin:0; padding:0; flex:none; accent-color:#4f46e5; }
+.drj-conf-resumo {display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:12px; }
 .drj-conf-resumo:empty { display:none; }
 .drj-conf-resumo-titulo { color:#64748b; font-weight:600; margin-right:4px; }
 .drj-app .drj-conf-chip { font:inherit; font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid; cursor:pointer; background:#fff; }

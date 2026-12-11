@@ -22,13 +22,13 @@
         <h3>🔍 Filtros de visualização</h3>
         <div class="drj-filtros">
             <div><label>Busca rápida<input type="search" data-filter="name" placeholder="RA ou nome..."></label></div>
-            <div><label>Status<select data-filter="status"><option value="">Todos</option><option value="1">Rematriculados (antigos)</option><option value="novo">Alunos novos</option><option value="0">Pendentes</option></select></label></div>
-            <div><label>Nível de ensino<select data-filter="level"><option value="">Todos</option><option value="EF">Ensino Fundamental</option><option value="EM">Ensino Médio</option></select></label></div>
-            <div><label>Turma<select data-filter="class"><option value="">Todas</option><?php foreach ($classes as $class) : ?><option value="<?php echo esc_attr($class); ?>"><?php echo esc_html($class); ?></option><?php endforeach; ?></select></label></div>
+            <div><span class="drj-filter-title">Status</span><select multiple data-filter="status" data-all="Todos" aria-label="Status"><option value="1">Rematriculados (antigos)</option><option value="novo">Alunos novos</option><option value="0">Pendentes</option></select></div>
+            <div><span class="drj-filter-title">Nível de ensino</span><select multiple data-filter="level" data-all="Todos" aria-label="Nível de ensino"><option value="EF">Ensino Fundamental</option><option value="EM">Ensino Médio</option></select></div>
+            <div><span class="drj-filter-title">Turma</span><select multiple data-filter="class" data-all="Todas" aria-label="Turma"><?php foreach ($classes as $class) : ?><option value="<?php echo esc_attr($class); ?>"><?php echo esc_html($class); ?></option><?php endforeach; ?></select></div>
             <div><label>Data início<input type="date" data-filter="start"></label></div>
             <div><label>Data fim<input type="date" data-filter="end"></label></div>
-            <div><label>Conferência · setor<select data-filter="sector"><option value="">Todos os setores</option><option value="comercial">Comercial (COM)</option><option value="secretaria">Secretaria (SEC)</option><option value="financeiro">Financeiro (FIN)</option><option value="ti">Tecnologia (TI)</option></select></label></div>
-            <div><label>Conferência · situação<select data-filter="checked"><option value="">Todas</option><option value="0">⏳ Falta conferir</option><option value="1">✅ Já conferido</option></select></label></div>
+            <div><span class="drj-filter-title">Conferência · setor</span><select multiple data-filter="sector" data-all="Todos os setores" aria-label="Conferência · setor"><option value="comercial">Comercial (COM)</option><option value="secretaria">Secretaria (SEC)</option><option value="financeiro">Financeiro (FIN)</option><option value="ti">Tecnologia (TI)</option></select></div>
+            <div><span class="drj-filter-title">Conferência · situação</span><select multiple data-filter="checked" data-all="Todas" aria-label="Conferência · situação"><option value="0">⏳ Falta conferir</option><option value="1">✅ Já conferido</option></select></div>
         </div>
         <div class="drj-conf-resumo" aria-live="polite"></div>
     </div>

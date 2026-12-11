@@ -6,6 +6,62 @@
     const date = value => value ? value.slice(0, 10).split('-').reverse().join('/') : 'Pendente';
     const SECTORS = [['comercial', 'COM'], ['secretaria', 'SEC'], ['financeiro', 'FIN'], ['ti', 'TI']];
 
+    // Lista suspensa com caixas de seleção. O <select multiple> original continua guardando o valor
+    // (fica oculto) e recebe o evento change, então o restante do painel só lê selectedOptions.
+    class MultiSelect {
+        constructor(select) {
+            this.select = select;
+            this.allLabel = select.dataset.all || 'Todos';
+            this.root = document.createElement('div');
+            this.root.className = 'drj-ms';
+            this.root.innerHTML = `<button type="button" class="drj-ms-btn" aria-haspopup="true" aria-expanded="false" aria-label="${escape(select.getAttribute('aria-label') || '')}"><span class="drj-ms-text"></span></button><div class="drj-ms-panel" hidden></div>`;
+            this.button = this.root.querySelector('.drj-ms-btn');
+            this.panel = this.root.querySelector('.drj-ms-panel');
+            select.hidden = true;
+            select.after(this.root);
+            this.button.addEventListener('click', () => this.toggle());
+            this.panel.addEventListener('change', event => {
+                const box = event.target;
+                if (box.dataset.all !== undefined) [...select.options].forEach(option => { option.selected = false; });
+                else select.options[Number(box.dataset.index)].selected = box.checked;
+                this.render();
+                select.dispatchEvent(new Event('change', {bubbles: true}));
+            });
+            document.addEventListener('click', event => { if (!this.root.contains(event.target)) this.close(); });
+            this.root.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !this.panel.hidden) { event.stopPropagation(); this.close(); this.button.focus(); }
+            });
+            this.rebuild();
+        }
+
+        values() { return [...this.select.selectedOptions].map(option => option.value); }
+
+        set(values) {
+            [...this.select.options].forEach(option => { option.selected = values.includes(option.value); });
+            this.render();
+        }
+
+        // Recria as caixas a partir das opções do select (usado também quando a lista de turmas muda).
+        rebuild() {
+            this.panel.innerHTML = `<label class="drj-ms-all"><input type="checkbox" data-all> ${escape(this.allLabel)}</label>` + [...this.select.options].map((option, index) => `<label><input type="checkbox" data-index="${index}"> ${escape(option.textContent)}</label>`).join('');
+            this.render();
+        }
+
+        render() {
+            const selected = [...this.select.selectedOptions];
+            this.panel.querySelector('[data-all]').checked = !selected.length;
+            this.panel.querySelectorAll('[data-index]').forEach(box => { box.checked = this.select.options[Number(box.dataset.index)].selected; });
+            const text = !selected.length ? this.allLabel : selected.length === 1 ? selected[0].textContent : `${selected.length} selecionados`;
+            this.root.querySelector('.drj-ms-text').textContent = text;
+            this.button.title = selected.map(option => option.textContent).join(', ') || this.allLabel;
+            this.root.classList.toggle('is-active', selected.length > 0);
+        }
+
+        toggle() { this.panel.hidden ? this.open() : this.close(); }
+        open() { this.panel.hidden = false; this.button.setAttribute('aria-expanded', 'true'); }
+        close() { this.panel.hidden = true; this.button.setAttribute('aria-expanded', 'false'); }
+    }
+
     class Dashboard {
         constructor(root) {
             this.root = root;
@@ -21,6 +77,7 @@
             this.modalStudent = null;
             this.modalVersion = 0;
             this.modalBusy = false;
+            this.multi = new Map([...root.querySelectorAll('select[multiple][data-filter]')].map(select => [select.dataset.filter, new MultiSelect(select)]));
             root.addEventListener('input', event => this.input(event));
             root.addEventListener('change', event => this.change(event));
             root.addEventListener('click', event => this.click(event));
@@ -98,9 +155,9 @@
 
         change(event) {
             // Escolher um setor sem situação já mostra o que falta conferir, que é o uso mais comum.
-            if (event.target.matches('[data-filter="sector"]') && event.target.value) {
-                const situation = this.root.querySelector('[data-filter="checked"]');
-                if (!situation.value) situation.value = '0';
+            if (event.target.matches('[data-filter="sector"]') && event.target.selectedOptions.length) {
+                const situation = this.multi.get('checked');
+                if (!situation.values().length) situation.set(['0']);
             }
             if (event.target.matches('[data-filter]')) this.filter();
             if (event.target.matches('[data-financial]') && !event.target.readOnly && !event.target.disabled) {
@@ -332,10 +389,11 @@
 
         updateClassOptions() {
             const select = this.root.querySelector('[data-filter="class"]');
-            const current = select.value;
+            const current = [...select.selectedOptions].map(option => option.value);
             this.config.classes = [...new Set([...this.students.values()].map(student => student.turma))].sort((a, b) => a.localeCompare(b, 'pt-BR', {numeric: true}));
-            select.innerHTML = '<option value="">Todas</option>' + this.config.classes.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join('');
-            select.value = this.config.classes.includes(current) ? current : '';
+            select.innerHTML = this.config.classes.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join('');
+            [...select.options].forEach(option => { option.selected = current.includes(option.value); });
+            this.multi.get('class')?.rebuild();
         }
 
         async sync(button) {
@@ -441,23 +499,27 @@
             return Object.fromEntries([...row.querySelectorAll('[data-action="check"]')].map(button => [button.dataset.sector, button.dataset.status === '1']));
         }
 
-        // Setor escolhido: só aquele setor. "Todos os setores": falta = algum setor pendente; conferido = os quatro conferidos.
-        static conferred(checks, sector) {
-            return sector ? Boolean(checks[sector]) : Object.values(checks).every(Boolean);
+        // Conferido = todos os setores marcados no filtro estão conferidos (nenhum marcado = os quatro).
+        // Assim "Falta conferir" lista quem tem pendência em pelo menos um dos setores marcados.
+        static conferred(checks, sectors) {
+            return (sectors.length ? sectors : Object.keys(checks)).every(sector => checks[sector]);
+        }
+
+        static statusMatches(student, value) {
+            return value === 'novo' ? Boolean(student.novo) : !student.novo && student.status === Number(value);
         }
 
         filter() {
-            const filters = Object.fromEntries([...this.root.querySelectorAll('[data-filter]')].map(input => [input.dataset.filter, input.value]));
+            // Listas com caixas de seleção viram arrays (vazio = todos); os demais campos seguem como texto.
+            const filters = Object.fromEntries([...this.root.querySelectorAll('[data-filter]')].map(input => [input.dataset.filter, input.multiple ? [...input.selectedOptions].map(option => option.value) : input.value]));
             const search = normalize(filters.name);
             const active = [];
             const summary = Object.fromEntries(SECTORS.map(([sector]) => [sector, 0]));
             let visible = 0, archived = 0, base = 0;
             this.students.forEach((student, id) => {
                 const row = this.rows.get(id);
-                let show = (!search || normalize(student.nome).includes(search) || normalize(student.ra).includes(search)) && (!filters.class || filters.class === student.turma) && (!filters.level || filters.level === student.nivel);
-                if (filters.status === 'novo') show = show && student.novo;
-                if (filters.status === '1') show = show && !student.novo && student.status === 1;
-                if (filters.status === '0') show = show && !student.novo && student.status === 0;
+                let show = (!search || normalize(student.nome).includes(search) || normalize(student.ra).includes(search)) && (!filters.class.length || filters.class.includes(student.turma)) && (!filters.level.length || filters.level.includes(student.nivel));
+                if (filters.status.length) show = show && filters.status.some(value => Dashboard.statusMatches(student, value));
                 if (filters.start || filters.end) show = show && Boolean(student.data) && (!filters.start || student.data >= filters.start) && (!filters.end || student.data <= filters.end);
                 const checks = this.checks(row);
                 // O resumo por setor conta os alunos em acompanhamento dos demais filtros, antes do filtro de conferência.
@@ -465,7 +527,8 @@
                     base++;
                     SECTORS.forEach(([sector]) => { if (checks[sector]) summary[sector]++; });
                 }
-                if (filters.checked !== '' && filters.checked !== undefined) show = show && Dashboard.conferred(checks, filters.sector) === (filters.checked === '1');
+                // As duas situações marcadas equivalem a "Todas".
+                if (filters.checked.length === 1) show = show && Dashboard.conferred(checks, filters.sector) === (filters.checked[0] === '1');
                 row.hidden = !show;
                 if (show) {
                     visible++;
@@ -488,14 +551,14 @@
             if (!box) return;
             box.innerHTML = '<span class="drj-conf-resumo-titulo">Conferências em acompanhamento:</span>' + SECTORS.map(([sector, label]) => {
                 const done = summary[sector], missing = base - done;
-                const current = filters.sector === sector && filters.checked === '0';
+                const current = filters.sector.length === 1 && filters.sector[0] === sector && filters.checked.length === 1 && filters.checked[0] === '0';
                 return `<button type="button" class="drj-conf-chip ${missing ? 'tem-falta' : 'completo'} ${current ? 'is-current' : ''}" data-action="conf-filter" data-sector="${sector}" title="Mostrar o que falta conferir no setor ${escape(label)}"><strong>${escape(label)}</strong> ${done}/${base} · ${missing ? `falta${missing > 1 ? 'm' : ''} ${missing}` : 'tudo conferido'}</button>`;
             }).join('');
         }
 
         showMissing(sector) {
-            this.root.querySelector('[data-filter="sector"]').value = sector;
-            this.root.querySelector('[data-filter="checked"]').value = '0';
+            this.multi.get('sector').set([sector]);
+            this.multi.get('checked').set(['0']);
             this.filter();
         }
 
