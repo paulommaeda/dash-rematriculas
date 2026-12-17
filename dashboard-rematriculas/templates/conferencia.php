@@ -50,7 +50,7 @@
                 <option value="ok">Conferido</option>
                 <option value="pendente">Pendente no dash, sem contrato</option>
             </select></label>
-            <label>Campo divergente<select data-conf-filter="campo"><option value="">Qualquer</option></select></label>
+            <div class="drj-conf-field"><span>Campo divergente</span><select multiple data-conf-filter="campo" data-all="Qualquer" aria-label="Campo divergente"></select></div>
             <label>Turma<select data-conf-filter="turma"><option value="">Todas</option></select></label>
             <label>Busca<input type="search" data-conf-filter="busca" placeholder="RA ou nome"></label>
         </div>

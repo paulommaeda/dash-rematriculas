@@ -26,8 +26,10 @@ final class DRJ_Conferencia {
     public static function assets($hook) {
         if (strpos((string) $hook, self::PAGE) === false) return;
         wp_enqueue_style('drj-conferencia', DRJ_URL . 'assets/css/conferencia.css', array(), DRJ_VERSION);
+        wp_enqueue_style('drj-multiselect', DRJ_URL . 'assets/css/multiselect.css', array('drj-conferencia'), DRJ_VERSION);
         wp_enqueue_script('drj-xlsx', DRJ_URL . 'assets/js/xlsx-writer.js', array(), DRJ_VERSION, true);
-        wp_enqueue_script('drj-conferencia', DRJ_URL . 'assets/js/conferencia.js', array('drj-xlsx'), DRJ_VERSION, true);
+        wp_enqueue_script('drj-multiselect', DRJ_URL . 'assets/js/multiselect.js', array(), DRJ_VERSION, true);
+        wp_enqueue_script('drj-conferencia', DRJ_URL . 'assets/js/conferencia.js', array('drj-xlsx', 'drj-multiselect'), DRJ_VERSION, true);
     }
 
     public static function settings() {

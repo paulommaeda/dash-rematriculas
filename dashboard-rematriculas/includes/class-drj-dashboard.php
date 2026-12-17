@@ -4,8 +4,10 @@ defined('ABSPATH') || exit;
 final class DRJ_Dashboard {
     public static function assets() {
         wp_enqueue_style('drj-dashboard', DRJ_URL . 'assets/css/dashboard.css', array(), DRJ_VERSION);
+        wp_enqueue_style('drj-multiselect', DRJ_URL . 'assets/css/multiselect.css', array('drj-dashboard'), DRJ_VERSION);
         wp_enqueue_script('drj-xlsx', DRJ_URL . 'assets/js/xlsx-writer.js', array(), DRJ_VERSION, true);
-        wp_enqueue_script('drj-dashboard', DRJ_URL . 'assets/js/dashboard.js', array('drj-xlsx'), DRJ_VERSION, true);
+        wp_enqueue_script('drj-multiselect', DRJ_URL . 'assets/js/multiselect.js', array(), DRJ_VERSION, true);
+        wp_enqueue_script('drj-dashboard', DRJ_URL . 'assets/js/dashboard.js', array('drj-xlsx', 'drj-multiselect'), DRJ_VERSION, true);
     }
 
     public static function frontend_assets() {
@@ -34,8 +36,8 @@ final class DRJ_Dashboard {
         self::assets();
         // Builders podem renderizar shortcodes depois de wp_head().
         ob_start();
-        if (!wp_style_is('drj-dashboard', 'done')) {
-            wp_print_styles('drj-dashboard');
+        if (!wp_style_is('drj-multiselect', 'done')) {
+            wp_print_styles(array('drj-dashboard', 'drj-multiselect'));
         }
         if (!DRJ_Auth::can_access()) {
             include DRJ_PATH . 'templates/login.php';

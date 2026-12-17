@@ -84,7 +84,14 @@
             this.status = root.querySelector('[data-conf-status]');
             root.querySelector('[data-conf-run]').addEventListener('click', event => this.run(event.currentTarget));
             root.querySelector('[data-conf-export]').addEventListener('click', () => this.export());
-            root.querySelectorAll('[data-conf-filter]').forEach(input => input.addEventListener('input', () => this.render()));
+            // Campo divergente: lista com caixas de seleção; os campos são fixos, então já entram aqui.
+            const fields = root.querySelector('[data-conf-filter="campo"]');
+            fields.innerHTML = Object.entries(CAMPOS).map(([key, label]) => `<option value="${key}">${escape(label)}</option>`).join('');
+            if (window.DRJMultiSelect) new window.DRJMultiSelect(fields);
+            root.querySelectorAll('[data-conf-filter]').forEach(input => {
+                input.addEventListener('input', () => { if (this.result) this.render(); });
+                input.addEventListener('change', () => { if (this.result) this.render(); });
+            });
             root.querySelector('[data-conf-cards]').addEventListener('click', event => {
                 const card = event.target.closest('[data-situacao]');
                 if (!card) return;
@@ -135,18 +142,17 @@
         }
 
         fillOptions() {
-            const fields = this.root.querySelector('[data-conf-filter="campo"]');
-            fields.innerHTML = '<option value="">Qualquer</option>' + Object.entries(CAMPOS).map(([key, label]) => `<option value="${key}">${escape(label)}</option>`).join('');
             const classes = [...new Set(this.result.rows.map(row => row.turma).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', {numeric: true}));
             const select = this.root.querySelector('[data-conf-filter="turma"]');
             select.innerHTML = '<option value="">Todas</option>' + classes.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join('');
         }
 
         filtered() {
-            const filter = Object.fromEntries([...this.root.querySelectorAll('[data-conf-filter]')].map(input => [input.dataset.confFilter, input.value]));
+            const filter = Object.fromEntries([...this.root.querySelectorAll('[data-conf-filter]')].map(input => [input.dataset.confFilter, input.multiple ? [...input.selectedOptions].map(option => option.value) : input.value]));
             const search = plain(filter.busca).trim();
+            // Vários campos marcados: mostra quem diverge em pelo menos um deles.
             return this.result.rows.filter(row => (filter.situacao === 'problemas' ? PROBLEMAS.includes(row.situacao) : !filter.situacao || row.situacao === filter.situacao)
-                && (!filter.campo || row.diffs.includes(filter.campo))
+                && (!filter.campo.length || filter.campo.some(field => row.diffs.includes(field)))
                 && (!filter.turma || row.turma === filter.turma)
                 && (!search || plain(row.nome).includes(search) || plain(row.ra).includes(search) || plain(row.rm?.aluno).includes(search)));
         }

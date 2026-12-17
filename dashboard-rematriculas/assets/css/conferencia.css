@@ -19,7 +19,8 @@
 .drj-conf-card.is-arquivado, .drj-conf-card.is-duplicado { border-top-color: #7c3aed; }
 .drj-conf-card.is-pendente { border-top-color: #94a3b8; }
 .drj-conf-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0; }
-.drj-conf-filters label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.drj-conf-filters label, .drj-conf-filters .drj-conf-field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.drj-conf-field .drj-ms .drj-ms-btn.drj-ms-btn { padding: 4px 8px; min-height: 30px; border-color: #8c8f94; background: #fff; font-size: 14px; }
 .drj-conf-help { color: #50575e; }
 .drj-conf-table-wrap { overflow-x: auto; }
 .drj-conf-table td { vertical-align: top; }

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 4.11.0
+
+- Conferência TOTVS: o filtro "Campo divergente" virou lista com caixas de seleção. Com vários campos marcados, mostra quem diverge em pelo menos um deles.
+- A lista com caixas de seleção passou para arquivos compartilhados (`assets/js/multiselect.js` e `assets/css/multiselect.css`), usados pelo dashboard e pela Conferência TOTVS.
+
 ## 4.10.0
 
 - Filtros Status, Nível de ensino, Turma, Conferência · setor e Conferência · situação viraram listas com caixas de seleção: dá para marcar mais de uma opção (por exemplo, alunos novos + pendentes, ou várias turmas). Nenhuma marcada = todos.
